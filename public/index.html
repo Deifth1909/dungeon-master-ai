@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dungeon Master AI</title>
+    <style>
+        :root {
+            --bg: #0d0d12;
+            --panel: #1a1a24;
+            --border: #3f3f4e;
+            --text: #c5c5d2;
+            --accent: #d4af37; /* Oro viejo */
+            --hp-bg: #331111;
+            --hp-fill: #cc2222;
+        }
+
+        body {
+            font-family: 'Georgia', serif; /* Fuente estilo libro antiguo */
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image: radial-gradient(circle at center, #1a1a24 0%, #000 100%);
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 1000px;
+            height: 85vh;
+            display: flex;
+            gap: 20px;
+        }
+
+        /* PANEL IZQUIERDO: La Historia */
+        .story-panel {
+            flex: 2;
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .story-header {
+            padding: 15px;
+            background: #111;
+            border-bottom: 2px solid var(--border);
+            text-align: center;
+            color: var(--accent);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .narrative-box {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .narrative-box::-webkit-scrollbar { width: 8px; }
+        .narrative-box::-webkit-scrollbar-thumb { background: var(--border); }
+
+        .log-entry { padding-bottom: 15px; border-bottom: 1px dashed var(--border); animation: fadeIn 0.5s; }
+        .log-action { color: var(--accent); font-style: italic; font-weight: bold; margin-bottom: 5px;}
+        
+        .input-area {
+            padding: 20px;
+            background: #111;
+            border-top: 2px solid var(--border);
+            display: flex;
+            gap: 15px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            background: #000;
+            border: 1px solid var(--border);
+            color: white;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            border-radius: 4px;
+        }
+
+        input:focus { outline: none; border-color: var(--accent); }
+
+        button {
+            padding: 0 25px;
+            background: var(--border);
+            color: white;
+            border: 1px solid var(--accent);
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover { background: var(--accent); color: black; }
+        button:disabled { background: #333; color: #666; border-color: #333; cursor: not-wait; }
+
+        /* PANEL DERECHO: Estadísticas del Personaje */
+        .stats-panel {
+            flex: 1;
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .stat-section h3 { margin: 0 0 10px 0; color: var(--accent); font-size: 1rem; text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+        
+        #ubicacion-texto { color: white; font-size: 1.1rem; }
+
+        /* Barra de vida */
+        .hp-bar-container { background: var(--hp-bg); width: 100%; height: 25px; border: 1px solid #000; border-radius: 4px; overflow: hidden; position: relative;}
+        .hp-fill { background: var(--hp-fill); height: 100%; width: 100%; transition: width 0.5s ease-in-out, background-color 0.5s; }
+        .hp-text { position: absolute; width: 100%; text-align: center; top: 2px; font-weight: bold; font-family: 'Courier New', monospace; font-size: 0.9rem; text-shadow: 1px 1px 2px black; }
+
+        /* Inventario */
+        .inventory-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+        .inventory-list li { background: #111; padding: 10px; border: 1px solid var(--border); font-family: 'Courier New', monospace; font-size: 0.9rem; border-left: 3px solid var(--accent); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .loader { display: none; color: var(--accent); font-style: italic; text-align: center; padding: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="story-panel">
+        <div class="story-header" id="titulo-ubicacion">Calabozo Húmedo</div>
+        
+        <div class="narrative-box" id="narrative-box">
+            <div class="log-entry">
+                Despiertas en el suelo frío de un calabozo. Tu cabeza da vueltas. Solo tienes la ropa que llevas puesta y una antorcha apagada en tu cinturón. ¿Qué haces?
+            </div>
+        </div>
+
+        <div id="loader" class="loader">El Dungeon Master está tirando los dados...</div>
+        
+        <div class="input-area">
+            <input type="text" id="accion" placeholder="Ej: Busco piedras en el suelo para encender la antorcha..." onkeypress="if(event.key === 'Enter') enviarAccion()">
+            <button id="btn-enviar" onclick="enviarAccion()">Actuar</button>
+        </div>
+    </div>
+
+    <div class="stats-panel">
+        <div class="stat-section">
+            <h3>Salud (HP)</h3>
+            <div class="hp-bar-container">
+                <div class="hp-fill" id="hp-bar"></div>
+                <div class="hp-text" id="hp-text">100 / 100</div>
+            </div>
+        </div>
+
+        <div class="stat-section">
+            <h3>Ubicación Actual</h3>
+            <div id="ubicacion-texto">Calabozo Húmedo</div>
+        </div>
+
+        <div class="stat-section">
+            <h3>Inventario</h3>
+            <ul class="inventory-list" id="inventario-lista">
+                <li>Antorcha apagada</li>
+                <li>Ropa rasgada</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function enviarAccion() {
+        const input = document.getElementById('accion');
+        const narrativeBox = document.getElementById('narrative-box');
+        const btn = document.getElementById('btn-enviar');
+        const loader = document.getElementById('loader');
+        
+        const textoAccion = input.value.trim();
+        if (!textoAccion) return;
+
+        // Mostrar la acción del jugador
+        narrativeBox.innerHTML += `
+            <div class="log-entry">
+                <div class="log-action">Tú: "${textoAccion}"</div>
+            </div>
+        `;
+        
+        input.value = '';
+        btn.disabled = true;
+        loader.style.display = 'block';
+        narrativeBox.scrollTop = narrativeBox.scrollHeight;
+
+        try {
+            const response = await fetch('/api/jugar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ accion: textoAccion })
+            });
+
+            const data = await response.json();
+            
+            // 1. Mostrar la narrativa de la IA
+            const ultimaEntrada = narrativeBox.lastElementChild;
+            ultimaEntrada.innerHTML += `<div>${data.narrativa}</div>`;
+            
+            // 2. Actualizar Barra de Vida
+            const hp = data.estado.salud;
+            const hpBar = document.getElementById('hp-bar');
+            document.getElementById('hp-text').innerText = `${hp} / 100`;
+            hpBar.style.width = `${hp}%`;
+            // Cambiar color si está muriendo
+            if(hp <= 30) hpBar.style.backgroundColor = '#8b0000'; // Rojo oscuro
+            else if(hp <= 60) hpBar.style.backgroundColor = '#d4af37'; // Amarillo/Oro
+            else hpBar.style.backgroundColor = '#cc2222'; // Rojo normal
+
+            // 3. Actualizar Inventario
+            const listaInv = document.getElementById('inventario-lista');
+            listaInv.innerHTML = ''; // Limpiamos la lista actual
+            data.estado.inventario.forEach(item => {
+                listaInv.innerHTML += `<li>${item}</li>`;
+            });
+
+            // 4. Actualizar Ubicación
+            document.getElementById('titulo-ubicacion').innerText = data.estado.ubicacion;
+            document.getElementById('ubicacion-texto').innerText = data.estado.ubicacion;
+
+        } catch (error) {
+            narrativeBox.innerHTML += `<div class="log-entry" style="color: red;">Error: El Dungeon Master no responde.</div>`;
+        } finally {
+            btn.disabled = false;
+            loader.style.display = 'none';
+            narrativeBox.scrollTop = narrativeBox.scrollHeight;
+            input.focus();
+        }
+    }
+</script>
+
+</body>
+</html>

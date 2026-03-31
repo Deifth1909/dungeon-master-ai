@@ -1,0 +1,66 @@
+✨ Características Principales
+
+📐 Control de Estado Estricto (Zod): Obliga a la IA a responder con un esquema JSON predecible, conectando el razonamiento literario del modelo con la lógica matemática del backend.
+
+🧠 Memoria Infinita de Contexto: El servidor almacena la salud, el inventario y la ubicación del jugador. En cada turno, inyecta la verdad absoluta al prompt, eliminando las alucinaciones del modelo.
+
+🎨 Interfaz UI Reactiva: El frontend parsea dinámicamente el JSON devuelto. La narrativa se imprime en un pergamino virtual, la barra de vida (HP) disminuye visualmente si el jugador recibe daño, y el inventario se actualiza en tiempo real sin recargar la página.
+
+🎲 Narrativa Adaptativa: El agente evalúa las acciones del jugador, lanza "dados virtuales" y decide las consecuencias (éxito, fracaso, daño, hallazgo de objetos) manteniendo una temática de fantasía oscura.
+
+
+### 🛠️ Stack Tecnológico
+
+Backend: Node.js, Express.js
+
+IA & Agentes: LangChain, Ollama (llama3.2 configurado en modo format: "json")
+
+Validación de Datos: Zod (Esquemas de tipado estricto)
+
+Frontend: HTML5, CSS3 (Dark Fantasy Theme), JavaScript (Fetch API)
+
+### 🚀 Instalación y Uso
+
+Prerrequisitos
+
+Asegúrate de tener Node.js y Ollama instalados en tu sistema operativo.
+
+### Pasos de Instalación
+
+1. Clona el repositorio:
+
+Bash
+git clone [https://github.com/TU_USUARIO/dungeon-master-ai.git](https://github.com/TU_USUARIO/dungeon-master-ai.git)
+cd dungeon-master-ai
+
+2. Descarga el modelo de IA base:
+
+Bash
+ollama pull llama3.2
+
+3. Instala las dependencias principales:
+
+Bash
+npm install
+Ejecución
+
+4. Inicia el servidor del juego y el motor de IA:
+
+Bash
+node dungeon.js
+
+5. Abre tu navegador web favorito y dirígete a:
+
+http://localhost:3001
+¡Escribe tu primera acción y deja que el motor guíe tu historia!
+
+### 💡 Arquitectura y Flujo de Datos
+Input: El usuario envía una acción en texto plano desde el Frontend.
+
+Contexto: Express.js toma el estado actual (Salud, Inventario, Ubicación) de la memoria del servidor y lo empaqueta junto con la acción del usuario.
+
+Procesamiento: LangChain envía el paquete a Ollama, forzando la respuesta mediante un esquema estricto validado por Zod.
+
+Mutación: La IA devuelve un objeto JSON estructurado. Express.js actualiza las variables de la base de datos local.
+
+Renderizado: El Frontend recibe el JSON actualizado y manipula el DOM para reflejar las nuevas estadísticas y el registro narrativo.
